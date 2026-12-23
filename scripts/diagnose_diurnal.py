@@ -71,7 +71,7 @@ def main():
 
     dwin_in, dwin_out, dwin_drop = [], [], []
 
-    print(f"Running {args.seeds} seeds × {args.days} days "
+    print(f"Running {args.seeds} seeds x {args.days} days "
           f"({args.warmup_hours}h warmup)...", flush=True)
 
     for seed in range(args.seeds):
@@ -165,16 +165,16 @@ def main():
     print(row('HGO (g/hr)', hgo_mean, scale=STEPS_PER_HOUR, decimals=2))
     print(row('glucose_in  (g/hr)', gin_mean, scale=STEPS_PER_HOUR, decimals=2))
     print(row('glucose_out (g/hr)', gout_mean, scale=STEPS_PER_HOUR, decimals=2))
-    print(row('net (in − out, g/hr)', (gin_mean - gout_mean),
+    print(row('net (in - out, g/hr)', (gin_mean - gout_mean),
               scale=STEPS_PER_HOUR, decimals=2))
 
     total_hypo = int(hypo_start_hours.sum())
     total_hyper = int(hyper_start_hours.sum())
     print()
     print("=" * 90)
-    print(f"Hypo-episode starts (<70, ≥15 min): {total_hypo} events "
+    print(f"Hypo-episode starts (<70, >=15 min): {total_hypo} events "
           f"= {total_hypo / (args.seeds * args.days):.2f}/day")
-    print(f"Hyper-episode starts (>180, ≥15 min): {total_hyper} events "
+    print(f"Hyper-episode starts (>180, >=15 min): {total_hyper} events "
           f"= {total_hyper / (args.seeds * args.days):.2f}/day")
     print("=" * 90)
     print(f"{'hour':<28}{header_hours}")
@@ -194,7 +194,7 @@ def main():
     print("=" * 90)
     print(f"Conditional dawn curve: partition by BG at 03:00")
     print(f"  Low-start days (BG@03:00 < {LOWSTART_THRESH:.0f}):  {n_lowstart}")
-    print(f"  High-start days (BG@03:00 ≥ {LOWSTART_THRESH:.0f}): {n_highstart}")
+    print(f"  High-start days (BG@03:00 >= {LOWSTART_THRESH:.0f}): {n_highstart}")
     print("=" * 90)
     print(f"{'hour':<28}{header_hours}")
     if n_lowstart:
@@ -203,21 +203,21 @@ def main():
         print(row('high-start BG', bg_highstart_sums / n_highstart))
     if n_lowstart and n_highstart:
         diff = bg_lowstart_sums / n_lowstart - bg_highstart_sums / n_highstart
-        print(row('low − high', diff))
+        print(row('low - high', diff))
 
     print()
     print("=" * 90)
-    print("Dinner-to-nocturnal window  (19:00 → 03:00 next day)")
+    print("Dinner-to-nocturnal window  (19:00 to 03:00 next day)")
     print("=" * 90)
     if dwin_in and dwin_out:
         wi = np.array(dwin_in)
         wo = np.array(dwin_out)
         print(f"  glucose_in  / window:  mean={wi.mean():6.1f} g   std={wi.std():5.1f}")
         print(f"  glucose_out / window:  mean={wo.mean():6.1f} g   std={wo.std():5.1f}")
-        print(f"  net (in − out):        mean={(wi-wo).mean():+6.1f} g   std={(wi-wo).std():5.1f}")
+        print(f"  net (in - out):      mean={(wi-wo).mean():+6.1f} g   std={(wi-wo).std():5.1f}")
     if dwin_drop:
         dd = np.array(dwin_drop)
-        print(f"  BG(21:00) − BG(03:00): mean={dd.mean():+6.1f} mg/dL   "
+        print(f"  BG(21:00) - BG(03:00): mean={dd.mean():+6.1f} mg/dL   "
               f"std={dd.std():5.1f}   p10={np.percentile(dd,10):+.0f}   "
               f"p90={np.percentile(dd,90):+.0f}")
 
