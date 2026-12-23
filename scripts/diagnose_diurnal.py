@@ -192,7 +192,7 @@ def main():
 
     print()
     print("=" * 90)
-    print(f"Conditional dawn curve — partition by BG at 03:00")
+    print(f"Conditional dawn curve: partition by BG at 03:00")
     print(f"  Low-start days (BG@03:00 < {LOWSTART_THRESH:.0f}):  {n_lowstart}")
     print(f"  High-start days (BG@03:00 ≥ {LOWSTART_THRESH:.0f}): {n_highstart}")
     print("=" * 90)

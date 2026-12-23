@@ -26,12 +26,12 @@
 
 ## Highlights
 
-- **Behaviour drives physiology.** A day planner decides what is eaten, dosed and corrected; UVA/Padova turns those inputs into blood glucose.
-- **One seed, one patient.** The seed fixes the patient, their therapy and every event. Same seed, same trace.
-- **Logs differ from truth.** Exported carbs and insulin are what the patient logged; the `*_true` channels are what glucose runs on.
-- **Three therapies.** MDI, sensor-augmented pump, and AID with a predictive temp-basal controller.
-- **Fitted to real cohorts.** Behaviour constants tagged `[FIT]` are fitted to per-subject MetaboNet metrics by modality.
-- **Built for training.** `cache_simulator.py` writes compressed trajectory pools with counterfactual dose arms for polyphemus-ai.
+- A day planner decides what is eaten, dosed and corrected; UVA/Padova turns those inputs into blood glucose.
+- The seed fixes the patient, their therapy and every event, so the same seed gives the same trace.
+- Exported carbs and insulin are what the patient logged; the `*_true` channels are what glucose runs on.
+- Three therapies are simulated: MDI, sensor-augmented pump, and AID with a predictive temp-basal controller.
+- Behaviour constants tagged `[FIT]` are fitted by modality to per-subject metrics of real cohorts (MetaboNet).
+- `cache_simulator.py` writes compressed trajectory pools with counterfactual dose arms for training polyphemus-ai.
 
 
 ## Quick start

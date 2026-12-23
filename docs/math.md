@@ -21,7 +21,7 @@ flowchart TD
 
 ## Patient Skill Profile
 
-Sample from a 4D multivariate normal — `Sigma` has `SKILL_VARIANCE` on the diagonal and `SKILL_CORRELATION * SKILL_VARIANCE` off-diagonal — then squash and clamp:
+Sample from a 4D multivariate normal (`Sigma` has `SKILL_VARIANCE` on the diagonal and `SKILL_CORRELATION * SKILL_VARIANCE` off-diagonal), then squash and clamp:
 
     s_raw = (s1, s2, s3, s4) ~ N(0, Sigma)
     s_i   = sigmoid(s_raw_i) = 1 / (1 + exp(-s_raw_i))
@@ -35,7 +35,7 @@ Every carbohydrate curve is a gamma shaped by a glycaemic index (`gi_gamma_param
     C[n] = A * w[n] * mean{ t^(k - 1) * exp(-t / theta) : t in [n*dt, (n+1)*dt) }
            A s.t. sum_n C[n] = carb_grams
 
-Step averaging sizes the leading edge: the first step of a `k = 2, theta = 15` rescue curve carries 37% of the peak, a `k = 3, theta = 30` bolus 1.5%. `w[n]` is 1 except over the last `CURVE_TAIL_CLIP_FRACTION` (1/6) of the steps, where a smootherstep takes it to exactly 0, so no curve ends on a cliff. Every gamma curve — meals, rescue and follow-up carbs, every bolus — is built this way.
+Step averaging sizes the leading edge: the first step of a `k = 2, theta = 15` rescue curve carries 37% of the peak, a `k = 3, theta = 30` bolus 1.5%. `w[n]` is 1 except over the last `CURVE_TAIL_CLIP_FRACTION` (1/6) of the steps, where a smootherstep takes it to exactly 0, so no curve ends on a cliff. Every gamma curve (meals, rescue and follow-up carbs, every bolus) is built this way.
 
     g        = clip(GI, 0, 100) / 100
     k        = 4.5 + (2.0 - 4.5) * g
@@ -268,12 +268,12 @@ Hypo correction (BG_observed < hypo_threshold):
     correction_grams  = max(HYPO_RESCUE_MIN_GRAMS, deficit / RESCUE_BELIEVED_RISE_PER_G
                             * (HYPO_RESCUE_DEFICIT_GAIN + panic_factor * HYPO_RESCUE_PANIC_GAIN))
 
-- **Threshold.** `hypo_threshold` is sampled once per patient in `generate_patient` from its `skill_avg`; skilled patients act earlier. The gain is piecewise about `HYPO_THRESHOLD_SKILL_MID = 0.5` because `SKILL_MIN` / `SKILL_MAX` (0.15 / 0.98) are asymmetric about it, so the population spans `HYPO_THRESHOLD_MEDIAN ± HYPO_THRESHOLD_SKILL_SPAN` — 58.5 to 78.5 mg/dL, median 68.5 at median skill. The same value defines "low" wherever the patient acts on it.
-- **Meal-bolus gate.** Before a meal bolus the patient glances at the CGM with probability `BOLUS_BG_CHECK_BASE_PROB + 0.05 * attentiveness` (0.95 to 0.999). On a glance the bolus is skipped below the threshold and scaled by `BOLUS_REDUCE_FACTOR_BASE + 0.3 * dosing_competence` within `BOLUS_REDUCE_MARGIN` (30 mg/dL) above it.
-- **Projected deficit.** The deficit uses `projected_bg`, the recheck half of the rule of 15: still-absorbing rescue glucose is counted before more is eaten, and half the drop from still-acting bolus insulin is subtracted. One rescue covers the whole projected deficit, so a deep low is not treated in small, frequent doses. Only correction carbs count (meal carbs arrive with a bolus). `RESCUE_BELIEVED_RISE_PER_G` is the mg/dL per gram the patient believes. `awareness` reaches 0.89 at `SKILL_MAX` = 0.98, below its 0.90 limit. When `projected_bg >= hypo_threshold` the patient waits.
-- **Rage eating.** With probability `RAGE_EAT_PROBABILITY_BASE * (1 - dosing_competence)`, `cob_consideration = 0` and the patient treats on the raw reading.
-- **Alerts.** CGM alerts (`LOW_ALERT`, `URGENT_LOW_ALARM`) and severe hypo (BG_observed < `SEVERE_HYPO_THRESHOLD`) bypass the CGM check interval; a `SEVERE_HYPO_REFRACTORY_MIN` gate between back-to-back doses stops stacked carbs sawtoothing into post-correction hypers.
-- **After a correction.** On MDI or a sensor-augmented pump, basal is scaled down along a sin² envelope, to `POST_HYPO_BASAL_SUSPEND_FACTOR` at its deepest, over `POST_HYPO_BASAL_SUSPEND_DURATION_HOURS` (pump-suspend / temp-basal analogue); overlapping envelopes combine as `1 − Π(1 − envelope)`. Patients with `skill_avg > HYPO_FOLLOWUP_SKILL_THRESHOLD` eat a slow-carb follow-up snack of `HYPO_FOLLOWUP_FRACTION × correction_grams`.
+- `hypo_threshold` is sampled once per patient in `generate_patient` from its `skill_avg`; skilled patients act earlier. The gain is piecewise about `HYPO_THRESHOLD_SKILL_MID = 0.5` because `SKILL_MIN` / `SKILL_MAX` (0.15 / 0.98) are asymmetric about it, so the population spans `HYPO_THRESHOLD_MEDIAN ± HYPO_THRESHOLD_SKILL_SPAN`: 58.5 to 78.5 mg/dL, median 68.5 at median skill. The same value defines "low" wherever the patient acts on it.
+- Before a meal bolus the patient glances at the CGM with probability `BOLUS_BG_CHECK_BASE_PROB + 0.05 * attentiveness` (0.95 to 0.999). On a glance the bolus is skipped below the threshold and scaled by `BOLUS_REDUCE_FACTOR_BASE + 0.3 * dosing_competence` within `BOLUS_REDUCE_MARGIN` (30 mg/dL) above it.
+- The deficit uses `projected_bg`, the recheck half of the rule of 15: still-absorbing rescue glucose is counted before more is eaten, and half the drop from still-acting bolus insulin is subtracted. One rescue covers the whole projected deficit, so a deep low is not treated in small, frequent doses. Only correction carbs count (meal carbs arrive with a bolus). `RESCUE_BELIEVED_RISE_PER_G` is the mg/dL per gram the patient believes. `awareness` reaches 0.89 at `SKILL_MAX` = 0.98, below its 0.90 limit. When `projected_bg >= hypo_threshold` the patient waits.
+- The patient rage-eats with probability `RAGE_EAT_PROBABILITY_BASE * (1 - dosing_competence)`: `cob_consideration = 0` and they treat on the raw reading.
+- CGM alerts (`LOW_ALERT`, `URGENT_LOW_ALARM`) and severe hypo (BG_observed < `SEVERE_HYPO_THRESHOLD`) bypass the CGM check interval; a `SEVERE_HYPO_REFRACTORY_MIN` gate between back-to-back doses stops stacked carbs sawtoothing into post-correction hypers.
+- After a correction on MDI or a sensor-augmented pump, basal is scaled down along a sin² envelope, to `POST_HYPO_BASAL_SUSPEND_FACTOR` at its deepest, over `POST_HYPO_BASAL_SUSPEND_DURATION_HOURS` (pump-suspend / temp-basal analogue); overlapping envelopes combine as `1 − Π(1 − envelope)`. After a correction, patients with `skill_avg > HYPO_FOLLOWUP_SKILL_THRESHOLD` eat a slow-carb follow-up snack of `HYPO_FOLLOWUP_FRACTION × correction_grams`.
 
 Hyper correction (BG_observed > eff_high_thresh):
 
